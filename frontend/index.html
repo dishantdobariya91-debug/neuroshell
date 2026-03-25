@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeuroShell — AI-Powered Shell for Every Platform</title>
+<meta name="description" content="Control your OS with natural language. Cross-platform AI shell for Windows, Linux, and macOS with safety governance and Microsoft 365 integration.">
+<style>
+:root {
+  --bg:     #0a0d14; --bg2:   #0f1117; --card:  #141824;
+  --border: #1e2433; --text:  #e2e8f0; --dim:   #64748b;
+  --blue:   #3b82f6; --purple:#8b5cf6; --green: #22c55e;
+  --yellow: #f59e0b; --red:   #ef4444;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+
+/* ── Nav ── */
+nav { position:fixed; top:0; left:0; right:0; z-index:100;
+      background: rgba(10,13,20,0.92); backdrop-filter:blur(12px);
+      border-bottom: 1px solid var(--border);
+      display:flex; align-items:center; gap:24px; padding:0 32px; height:60px; }
+.nav-logo { font-size:20px; font-weight:700; }
+.nav-logo span { background:linear-gradient(90deg,#3b82f6,#8b5cf6);
+                  -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+nav a { color:var(--dim); text-decoration:none; font-size:14px; }
+nav a:hover { color:var(--text); }
+.nav-cta { margin-left:auto; background:var(--blue); color:#fff;
+           padding:8px 18px; border-radius:8px; font-size:14px; font-weight:600; }
+.nav-cta:hover { opacity:.9; }
+
+/* ── Hero ── */
+.hero { min-height:100vh; display:flex; flex-direction:column; align-items:center;
+        justify-content:center; padding:100px 24px 80px; text-align:center;
+        background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(59,130,246,.12), transparent); }
+.badge { display:inline-flex; align-items:center; gap:6px;
+         background:rgba(59,130,246,.12); border:1px solid rgba(59,130,246,.25);
+         color:var(--blue); padding:5px 14px; border-radius:20px;
+         font-size:12px; font-weight:600; margin-bottom:28px; letter-spacing:.3px; }
+h1 { font-size:clamp(36px,6vw,72px); font-weight:800; line-height:1.1;
+     letter-spacing:-2px; margin-bottom:24px; max-width:900px; }
+h1 span { background:linear-gradient(135deg,#3b82f6,#8b5cf6,#ec4899);
+           -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.sub { font-size:clamp(16px,2vw,20px); color:var(--dim); max-width:600px;
+       line-height:1.7; margin-bottom:40px; }
+.ctas { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-bottom:60px; }
+.btn-primary { background:linear-gradient(135deg,#3b82f6,#8b5cf6); color:#fff;
+               padding:14px 32px; border-radius:10px; font-size:16px; font-weight:700;
+               text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+.btn-primary:hover { opacity:.9; transform:translateY(-1px); transition:.2s; }
+.btn-secondary { background:var(--card); border:1px solid var(--border); color:var(--text);
+                 padding:14px 28px; border-radius:10px; font-size:16px; font-weight:600;
+                 text-decoration:none; }
+.btn-secondary:hover { border-color:var(--blue); }
+
+/* ── Terminal demo ── */
+.terminal { background:#000d1a; border:1px solid #1e3a5f; border-radius:14px;
+            padding:24px; max-width:700px; width:100%; text-align:left;
+            box-shadow:0 0 60px rgba(59,130,246,.1); font-family:'Courier New',monospace; }
+.terminal-header { display:flex; gap:7px; margin-bottom:18px; }
+.dot { width:12px; height:12px; border-radius:50%; }
+.dot.red{background:#ef4444}.dot.yellow{background:#f59e0b}.dot.green{background:#22c55e}
+.line { font-size:13px; line-height:1.8; }
+.prompt { color:#3b82f6; font-weight:600; }
+.cmd { color:#e2e8f0; }
+.stage { color:#64748b; font-size:12px; padding-left:4px; }
+.ok { color:#22c55e; }
+.output { color:#94a3b8; }
+
+/* ── Features ── */
+.section { max-width:1200px; margin:0 auto; padding:100px 24px; }
+.section-title { font-size:clamp(28px,4vw,44px); font-weight:800; text-align:center;
+                 letter-spacing:-1px; margin-bottom:12px; }
+.section-sub { color:var(--dim); text-align:center; font-size:16px; margin-bottom:60px; }
+.features { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; }
+.feature { background:var(--card); border:1px solid var(--border); border-radius:14px;
+           padding:28px; transition:.2s; }
+.feature:hover { border-color:rgba(59,130,246,.4); transform:translateY(-2px); }
+.feature-icon { font-size:32px; margin-bottom:16px; }
+.feature h3 { font-size:18px; font-weight:700; margin-bottom:8px; }
+.feature p { color:var(--dim); font-size:14px; line-height:1.7; }
+
+/* ── Safety pipeline ── */
+.pipeline { background:var(--card); border:1px solid var(--border); border-radius:16px;
+            padding:40px; max-width:800px; margin:0 auto; }
+.pipeline-row { display:flex; align-items:center; gap:16px; padding:12px 0;
+                border-bottom:1px solid var(--border); font-size:14px; }
+.pipeline-row:last-child { border-bottom:none; }
+.pipe-icon { width:32px; height:32px; border-radius:8px; display:flex; align-items:center;
+             justify-content:center; font-size:16px; flex-shrink:0; }
+.pipe-name { font-weight:600; min-width:140px; }
+.pipe-desc { color:var(--dim); flex:1; }
+.pipe-tag { font-size:11px; padding:3px 9px; border-radius:6px; font-weight:600; }
+
+/* ── Pricing ── */
+.pricing { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; }
+.plan { background:var(--card); border:1px solid var(--border); border-radius:16px;
+        padding:32px; position:relative; }
+.plan.featured { border-color:var(--blue); box-shadow:0 0 0 1px var(--blue); }
+.plan-badge { position:absolute; top:-12px; left:50%; transform:translateX(-50%);
+              background:var(--blue); color:#fff; font-size:11px; font-weight:700;
+              padding:4px 14px; border-radius:12px; }
+.plan-name { font-size:18px; font-weight:700; margin-bottom:6px; }
+.price { font-size:42px; font-weight:800; line-height:1; }
+.price-sub { color:var(--dim); font-size:13px; margin-bottom:24px; }
+.price-inr { color:var(--dim); font-size:14px; }
+.plan-features { list-style:none; }
+.plan-features li { font-size:13px; color:var(--dim); padding:5px 0;
+                    display:flex; align-items:center; gap:8px; }
+.plan-features li::before { content:"✓"; color:var(--green); font-weight:700; }
+.plan-cta { display:block; text-align:center; margin-top:24px; padding:11px;
+            border-radius:9px; font-size:14px; font-weight:600; text-decoration:none;
+            background:var(--blue); color:#fff; }
+.plan-cta:hover { opacity:.9; }
+
+/* ── Stats ── */
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+         gap:24px; text-align:center; margin:60px 0; }
+.stat-n { font-size:40px; font-weight:800;
+          background:linear-gradient(135deg,#3b82f6,#8b5cf6);
+          -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.stat-l { color:var(--dim); font-size:14px; margin-top:4px; }
+
+/* ── Footer ── */
+footer { border-top:1px solid var(--border); padding:48px 32px;
+         display:flex; justify-content:space-between; align-items:center;
+         flex-wrap:wrap; gap:20px; color:var(--dim); font-size:13px; }
+.footer-links { display:flex; gap:20px; }
+.footer-links a { color:var(--dim); text-decoration:none; }
+.footer-links a:hover { color:var(--text); }
+
+@media(max-width:600px) {
+  nav { padding:0 16px; }
+  nav a { display:none; }
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo">Neuro<span>Shell</span></div>
+  <a href="#features">Features</a>
+  <a href="#safety">Safety</a>
+  <a href="#pricing">Pricing</a>
+  <a href="https://github.com/yourorg/neuroshell">GitHub</a>
+  <a href="/docs" class="nav-cta">Get Started →</a>
+</nav>
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <div class="badge">🚀 v1.0 — Launch Ready</div>
+  <h1>Your OS, Controlled<br>by <span>Natural Language</span></h1>
+  <p class="sub">
+    Cross-platform AI shell for Windows, Linux, and macOS.
+    Send emails, manage files, schedule tasks — all in plain English.
+    Built-in safety governance prevents accidents.
+  </p>
+  <div class="ctas">
+    <a href="#install" class="btn-primary">⬇ Install Free</a>
+    <a href="https://github.com/yourorg/neuroshell" class="btn-secondary">★ GitHub</a>
+  </div>
+
+  <!-- Terminal demo -->
+  <div class="terminal">
+    <div class="terminal-header">
+      <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+    </div>
+    <div class="line"><span class="prompt">$</span> <span class="cmd">neuro run "send outlook email to boss@company.com subject Weekly Update"</span></div>
+    <div class="line stage"><span class="ok">✔</span> Parsed: send_email (97% confidence, risk: medium)</div>
+    <div class="line stage"><span class="ok">✔</span> PBAC: allowed · plugin:microsoft ✓</div>
+    <div class="line stage"><span class="ok">✔</span> NeuroPause: fast path</div>
+    <div class="line stage"><span class="ok">✔</span> Governance: G=0.91 ✓ permit</div>
+    <div class="line stage"><span class="ok">✔</span> Executed in 0.82s</div>
+    <br>
+    <div class="line"><span class="prompt">$</span> <span class="cmd">neuro run "list top 5 processes by CPU"</span></div>
+    <div class="line output">┌───────┬──────────────┬────────┬───────┐</div>
+    <div class="line output">│ PID   │ Name         │ CPU%   │ MB    │</div>
+    <div class="line output">│ 12847 │ node         │ 18.4%  │ 312.1 │</div>
+    <div class="line output">│  9231 │ python3      │  8.2%  │ 124.5 │</div>
+    <div class="line output">└───────┴──────────────┴────────┴───────┘</div>
+    <br>
+    <div class="line"><span class="prompt">$</span> <span class="cmd">neuro run "remind me tomorrow at 9am to review the PR"</span></div>
+    <div class="line"><span class="ok">✔ Scheduled</span> <span class="output">reminder for 2026-03-25 09:00:00</span></div>
+  </div>
+</section>
+
+<!-- ── Stats ── -->
+<div class="section">
+  <div class="stats">
+    <div><div class="stat-n">591</div><div class="stat-l">Automated tests</div></div>
+    <div><div class="stat-n">3</div><div class="stat-l">Platforms (Win/Linux/Mac)</div></div>
+    <div><div class="stat-n">5</div><div class="stat-l">Safety layers (PBAC+PRO+UGL…)</div></div>
+    <div><div class="stat-n">2</div><div class="stat-l">Payment gateways (Stripe+Razorpay)</div></div>
+  </div>
+</div>
+
+<!-- ── Features ── -->
+<section class="section" id="features">
+  <div class="section-title">Everything You Need</div>
+  <div class="section-sub">From natural language parsing to encrypted token storage</div>
+  <div class="features">
+    <div class="feature">
+      <div class="feature-icon">🧠</div>
+      <h3>AI-Powered Parsing</h3>
+      <p>Claude AI interprets your intent. Works offline with a built-in rule-based fallback when no API key is set.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🖥️</div>
+      <h3>Cross-Platform</h3>
+      <p>Single codebase for Windows (PowerShell), Linux (bash/cron), and macOS (launchd). Adapters handle OS differences.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">📧</div>
+      <h3>Microsoft 365</h3>
+      <p>Send Outlook emails, manage calendar events, post Teams messages — all from the terminal.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🔐</div>
+      <h3>AES-256-GCM Encryption</h3>
+      <p>OAuth tokens encrypted at rest with HKDF-SHA256 key derivation. Tamper-proof GCM auth tags. Key rotation built in.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">💳</div>
+      <h3>Stripe + Razorpay</h3>
+      <p>Dual payment gateways. USD via Stripe, INR via Razorpay. Webhook signature verification on both.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">📊</div>
+      <h3>Live Dashboard</h3>
+      <p>Built-in analytics dashboard at <code>/dashboard</code>. Command usage, failure tracking, governance health.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Safety Pipeline ── -->
+<section class="section" id="safety">
+  <div class="section-title">5-Layer Safety Pipeline</div>
+  <div class="section-sub">Every command passes through governance before execution</div>
+  <div class="pipeline">
+    <div class="pipeline-row">
+      <div class="pipe-icon" style="background:rgba(59,130,246,.1)">🔍</div>
+      <div class="pipe-name">Parser</div>
+      <div class="pipe-desc">Intent extraction with confidence scoring. Typos handled by rule-based fallback.</div>
+      <span class="pipe-tag" style="background:rgba(59,130,246,.15);color:#3b82f6">NLP</span>
+    </div>
+    <div class="pipeline-row">
+      <div class="pipe-icon" style="background:rgba(34,197,94,.1)">🔑</div>
+      <div class="pipe-name">PBAC</div>
+      <div class="pipe-desc">Permission-based access control. High-risk actions require explicit confirmation.</div>
+      <span class="pipe-tag" style="background:rgba(34,197,94,.15);color:#22c55e">Security</span>
+    </div>
+    <div class="pipeline-row">
+      <div class="pipe-icon" style="background:rgba(245,158,11,.1)">⏸</div>
+      <div class="pipe-name">NeuroPause</div>
+      <div class="pipe-desc">Safety delay for destructive operations. Gives you time to cancel.</div>
+      <span class="pipe-tag" style="background:rgba(245,158,11,.15);color:#f59e0b">Safety</span>
+    </div>
+    <div class="pipeline-row">
+      <div class="pipe-icon" style="background:rgba(139,92,246,.1)">🧮</div>
+      <div class="pipe-name">PRO + ILP</div>
+      <div class="pipe-desc">NPC-PRO-1.1 PID controller + NPC-DCS-1.1 pacing. P=U/(I+U) computation logic.</div>
+      <span class="pipe-tag" style="background:rgba(139,92,246,.15);color:#8b5cf6">Control</span>
+    </div>
+    <div class="pipeline-row">
+      <div class="pipe-icon" style="background:rgba(59,130,246,.1)">🔗</div>
+      <div class="pipe-name">UGL + Hash Chain</div>
+      <div class="pipe-desc">G = C·F·A·(1-K_eff) governance score. SHA-256 tamper-evident audit trail per execution.</div>
+      <span class="pipe-tag" style="background:rgba(59,130,246,.15);color:#3b82f6">Audit</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── Pricing ── -->
+<section class="section" id="pricing">
+  <div class="section-title">Simple Pricing</div>
+  <div class="section-sub">Stripe for global · Razorpay for India</div>
+  <div class="pricing">
+    <div class="plan">
+      <div class="plan-name">Free</div>
+      <div class="price">$0</div>
+      <div class="price-sub">forever · 100 executions/mo</div>
+      <ul class="plan-features">
+        <li>Shell, filesystem, processes</li>
+        <li>AI natural language</li>
+        <li>All 3 platforms</li>
+        <li>Local execution</li>
+      </ul>
+      <a href="#install" class="plan-cta" style="background:var(--card);border:1px solid var(--border);color:var(--text)">Get Started</a>
+    </div>
+
+    <div class="plan featured">
+      <div class="plan-badge">Most Popular</div>
+      <div class="plan-name">Starter</div>
+      <div class="price">$9</div>
+      <div class="price-sub">per month · 1,000 executions</div>
+      <div class="price-inr">₹750/mo via Razorpay</div>
+      <ul class="plan-features">
+        <li>Everything in Free</li>
+        <li>Microsoft 365 integration</li>
+        <li>REST API access</li>
+        <li>Cloud sync + history</li>
+        <li>Email support</li>
+      </ul>
+      <a href="#install" class="plan-cta">Start Starter →</a>
+    </div>
+
+    <div class="plan">
+      <div class="plan-name">Pro</div>
+      <div class="price">$29</div>
+      <div class="price-sub">per month · 10,000 executions</div>
+      <div class="price-inr">₹2,400/mo via Razorpay</div>
+      <ul class="plan-features">
+        <li>Everything in Starter</li>
+        <li>Priority execution queue</li>
+        <li>Governance analytics</li>
+        <li>Webhook integrations</li>
+        <li>Priority support</li>
+      </ul>
+      <a href="#install" class="plan-cta">Start Pro →</a>
+    </div>
+
+    <div class="plan">
+      <div class="plan-name">Enterprise</div>
+      <div class="price" style="font-size:28px;padding-top:7px">Custom</div>
+      <div class="price-sub">unlimited · on-premise option</div>
+      <ul class="plan-features">
+        <li>Everything in Pro</li>
+        <li>On-premise deployment</li>
+        <li>Custom governance policies</li>
+        <li>SLA guarantee</li>
+        <li>Dedicated support</li>
+      </ul>
+      <a href="mailto:hello@neuroshell.io" class="plan-cta" style="background:var(--card);border:1px solid var(--border);color:var(--text)">Contact Us</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Install ── -->
+<section class="section" id="install" style="text-align:center">
+  <div class="section-title">Get Started in 30 Seconds</div>
+  <div class="section-sub">Works on Windows, Linux, and macOS</div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;
+              padding:32px;max-width:600px;margin:0 auto;text-align:left;
+              font-family:'Courier New',monospace;font-size:14px;line-height:2">
+    <span style="color:#64748b"># Install</span><br>
+    <span style="color:#3b82f6">pip install neuroshell</span><br><br>
+    <span style="color:#64748b"># Bootstrap (checks everything)</span><br>
+    <span style="color:#3b82f6">python scripts/bootstrap.py</span><br><br>
+    <span style="color:#64748b"># Run your first command</span><br>
+    <span style="color:#3b82f6">neuro run "show files in downloads"</span>
+  </div>
+</section>
+
+<footer>
+  <div>
+    <strong>Neuro<span style="color:var(--blue)">Shell</span></strong>
+    <span style="margin-left:12px;color:var(--dim)">© 2026 · MIT License</span>
+  </div>
+  <div class="footer-links">
+    <a href="https://github.com/yourorg/neuroshell">GitHub</a>
+    <a href="/docs">Docs</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="mailto:hello@neuroshell.io">Contact</a>
+  </div>
+</footer>
+</body>
+</html>

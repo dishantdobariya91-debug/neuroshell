@@ -1,0 +1,119 @@
+name: Release — Build & Publish
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  # ── Run tests before building ───────────────────────────────────────────────
+  test:
+    uses: ./.github/workflows/test.yml
+
+  # ── PyPI publish ────────────────────────────────────────────────────────────
+  publish-pypi:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: pypi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install build twine
+      - run: python -m build
+      - name: Publish to PyPI
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_TOKEN }}
+        run: twine upload dist/*
+
+  # ── Windows binary ──────────────────────────────────────────────────────────
+  build-windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e . pyinstaller
+      - name: Build Windows binary
+        run: pyinstaller neuroshell/packaging/pyinstaller/windows.spec
+      - name: Zip artifact
+        run: Compress-Archive -Path dist/neuro.exe -DestinationPath dist/neuroshell-windows-x64.zip
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neuroshell-windows-x64
+          path: dist/neuroshell-windows-x64.zip
+      - name: Upload to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/neuroshell-windows-x64.zip
+
+  # ── Linux binary ────────────────────────────────────────────────────────────
+  build-linux:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e . pyinstaller
+      - name: Build Linux binary
+        run: pyinstaller neuroshell/packaging/pyinstaller/linux.spec
+      - name: Tar artifact
+        run: tar czf dist/neuroshell-linux-x86_64.tar.gz -C dist neuro
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neuroshell-linux-x86_64
+          path: dist/neuroshell-linux-x86_64.tar.gz
+      - name: Upload to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/neuroshell-linux-x86_64.tar.gz
+
+  # ── macOS binary ────────────────────────────────────────────────────────────
+  build-macos:
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e . pyinstaller
+      - name: Build macOS binary
+        run: pyinstaller neuroshell/packaging/pyinstaller/macos.spec
+      - name: Zip artifact
+        run: cd dist && zip -r neuroshell-macos-arm64.zip neuro
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neuroshell-macos-arm64
+          path: dist/neuroshell-macos-arm64.zip
+      - name: Upload to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/neuroshell-macos-arm64.zip
+
+  # ── Docker image ────────────────────────────────────────────────────────────
+  build-docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Extract version from tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+      - uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: |
+            neuroshell/neuroshell:latest
+            neuroshell/neuroshell:${{ steps.version.outputs.VERSION }}

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" width="240" height="60">
+  <defs>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3b82f6"/>
+      <stop offset="100%" style="stop-color:#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#3b82f6"/>
+      <stop offset="100%" style="stop-color:#8b5cf6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Icon: neural node + shell bracket -->
+  <g transform="translate(4, 8)">
+    <!-- Outer shell brackets -->
+    <path d="M8 0 L0 6 L0 38 L8 44" stroke="url(#g1)" stroke-width="3"
+          fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M28 0 L36 6 L36 38 L28 44" stroke="url(#g1)" stroke-width="3"
+          fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Central neural node -->
+    <circle cx="18" cy="22" r="7" fill="url(#g1)" opacity="0.9"/>
+
+    <!-- Neural connections -->
+    <line x1="18" y1="8"  x2="18" y2="15" stroke="#3b82f6" stroke-width="1.5" opacity="0.6"/>
+    <line x1="18" y1="29" x2="18" y2="36" stroke="#8b5cf6" stroke-width="1.5" opacity="0.6"/>
+    <line x1="5"  y1="22" x2="11" y2="22" stroke="#3b82f6" stroke-width="1.5" opacity="0.6"/>
+    <line x1="25" y1="22" x2="31" y2="22" stroke="#8b5cf6" stroke-width="1.5" opacity="0.6"/>
+
+    <!-- Satellite nodes -->
+    <circle cx="18" cy="6"  r="3" fill="#3b82f6" opacity="0.7"/>
+    <circle cx="18" cy="38" r="3" fill="#8b5cf6" opacity="0.7"/>
+    <circle cx="5"  cy="22" r="3" fill="#3b82f6" opacity="0.7"/>
+    <circle cx="31" cy="22" r="3" fill="#8b5cf6" opacity="0.7"/>
+  </g>
+
+  <!-- Wordmark -->
+  <text x="52" y="38" font-family="system-ui, -apple-system, sans-serif"
+        font-size="26" font-weight="700" letter-spacing="-0.5" fill="#f1f5f9">
+    Neuro<tspan fill="url(#g2)">Shell</tspan>
+  </text>
+</svg>

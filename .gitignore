@@ -1,0 +1,70 @@
+# NeuroShell — gitignore
+# CRITICAL: Never commit secrets
+.env
+.env.prod
+.env.production
+.env.local
+.env.*.local
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+pip-wheel-metadata/
+
+# Virtual environments
+venv/
+env/
+.venv/
+ENV/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+coverage.xml
+*.cover
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs and audit — local only, never commit
+*.log
+.neuroshell/
+neuroshell_audit*.jsonl
+
+# Packaging
+*.zip
+*.tar.gz
+*.whl
+
+# Database
+*.db
+*.sqlite
+
+# Keys and certs — NEVER commit
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Build artefacts
+htmlcov/
+.mypy_cache/
+.ruff_cache/

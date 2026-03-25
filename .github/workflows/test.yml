@@ -1,0 +1,86 @@
+name: Tests — Cross Platform
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ── Hygiene check — no brace-expansion junk ──────────────────────────────────
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for brace-expansion artefacts
+        run: |
+          if find . -path '*{*' -o -path '*}*' | grep -v '.git' | read; then
+            echo "ERROR: Brace-expansion junk directories found in repo"
+            find . -path '*{*' -o -path '*}*' | grep -v '.git'
+            exit 1
+          fi
+          echo "OK: No brace-expansion artefacts"
+      - name: Smoke import test
+        run: |
+          pip install -e ".[dev]" -q
+          python -c "import neuroshell; print('Import OK')"
+          python -c "from neuroshell.pipeline.pro import PipelineOrchestrator; print('Pipeline OK')"
+
+  test:
+    needs: hygiene
+    name: Test ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}", cache: pip }
+      - run: pip install -e ".[dev]" cryptography
+      - name: Lint
+        run: ruff check neuroshell apps
+      - name: Unit tests
+        run: pytest tests/unit -v --cov=neuroshell --cov-report=xml
+        env:
+          ANTHROPIC_API_KEY: ""
+          PBAC_ENABLED: "true"
+          NEUROPAUSE_ENABLED: "true"
+      - name: Adapter integration tests
+        run: pytest tests/integration/test_adapter_factory.py -v
+        env: { ANTHROPIC_API_KEY: "" }
+      - name: Platform validation smoke
+        run: python scripts/validate_platform.py --section adapter
+        env: { ANTHROPIC_API_KEY: "" }
+      - uses: codecov/codecov-action@v4
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.11'
+        with: { files: coverage.xml }
+
+  test-api:
+    needs: hygiene
+    name: API + Governance tests (Ubuntu)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: neuroshell, POSTGRES_PASSWORD: neuroshell, POSTGRES_DB: neuroshell }
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+        ports: ["5432:5432"]
+      redis:
+        image: redis:7-alpine
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+        ports: ["6379:6379"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: pip install -e ".[dev]" cryptography
+      - name: All tests
+        run: pytest tests/ -v --tb=short
+        env:
+          ANTHROPIC_API_KEY: ""
+          DATABASE_URL: postgresql+asyncpg://neuroshell:neuroshell@localhost:5432/neuroshell
+          REDIS_URL: redis://localhost:6379/0
+          CELERY_BROKER_URL: redis://localhost:6379/1
